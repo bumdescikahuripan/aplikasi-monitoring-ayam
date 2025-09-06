@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring Peternakan Ayam Petelur - BUMDes CMMS Cikahuripan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-white p-2 rounded-lg">
+                        <svg class="w-8 h-8 text-orange-500" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold">Monitoring Peternakan</h1>
+                        <p class="text-blue-100">BUMDes CMMS Cikahuripan</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-blue-100">Tanggal Hari Ini</p>
+                    <p class="text-xl font-semibold" id="currentDate"></p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-6 py-8">
+        <!-- Navigation Tabs -->
+        <div class="bg-white rounded-lg shadow-md mb-8">
+            <div class="flex border-b">
+                <button class="tab-btn px-6 py-4 font-medium text-blue-600 border-b-2 border-blue-600" data-tab="dashboard">Dashboard</button>
+                <button class="tab-btn px-6 py-4 font-medium text-gray-500 hover:text-blue-600" data-tab="produksi">Input Produksi</button>
+                <button class="tab-btn px-6 py-4 font-medium text-gray-500 hover:text-blue-600" data-tab="penjualan">Penjualan Telur</button>
+                <button class="tab-btn px-6 py-4 font-medium text-gray-500 hover:text-blue-600" data-tab="laporan">Laporan</button>
+            </div>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content">
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-lg card-shadow">
+                    <div class="flex items-center">
+                        <div class="p-3 bg-green-100 rounded-full">
+                            <svg class="w-6 h-6 text-green-600" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-gray-500 text-sm">Produksi Hari Ini</p>
+                            <p class="text-2xl font-bold text-gray-800" id="todayProduction">0</p>
+                            <p class="text-xs text-gray-400">butir telur</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg card-shadow">
+                    <div class="flex items-center">
+                        <div class="p-3 bg-blue-100 rounded-full">
+                            <svg class="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-gray-500 text-sm">Penjualan Hari Ini</p>
+                            <p class="text-2xl font-bold text-gray-800" id="todaySales">0</p>
+                            <p class="text-xs text-gray-400">butir telur</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg card-shadow">
+                    <div class="flex items-center">
+                        <div class="p-3 bg-yellow-100 rounded-full">
+                            <svg class="w-6 h-6 text-yellow-600" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M7 4V2C7 1.45 7.45 1 8 1S9 1.45 9 2V4H15V2C15 1.45 15.45 1 16 1S17 1.45 17 2V4H20C21.1 4 22 4.9 22 6V20C22 21.1 21.1 22 20 22H4C2.9 22 2 21.1 2 20V6C2 4.9 2.9 4 4 4H7Z"/>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-gray-500 text-sm">Stok Tersedia</p>
+                            <p class="text-2xl font-bold text-gray-800" id="currentStock">0</p>
+                            <p class="text-xs text-gray-400">butir telur</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg card-shadow">
+                    <div class="flex items-center">
+                        <div class="p-3 bg-purple-100 rounded-full">
+                            <svg class="w-6 h-6 text-purple-600" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/>
+                            </svg>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-gray-500 text-sm">Pendapatan Hari Ini</p>
+                            <p class="text-2xl font-bold text-gray-800" id="todayRevenue">Rp 0</p>
+                            <p class="text-xs text-gray-400">rupiah</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg card-shadow">
+                    <h3 class="text-lg font-semibold mb-4">Produksi 7 Hari Terakhir</h3>
+                    <canvas id="productionChart" width="400" height="200"></canvas>
+                </div>
+                <div class="bg-white p-6 rounded-lg card-shadow">
+                    <h3 class="text-lg font-semibold mb-4">Penjualan 7 Hari Terakhir</h3>
+                    <canvas id="salesChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Produksi Tab -->
+        <div id="produksi" class="tab-content hidden">
+            <div class="bg-white rounded-lg card-shadow p-8">
+                <h2 class="text-2xl font-bold mb-6">Input Data Produksi Harian</h2>
+                <form id="productionForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal</label>
+                            <input type="date" id="prodDate" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Ayam</label>
+                            <input type="number" id="chickenCount" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan jumlah ayam" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Produksi Telur (butir)</label>
+                            <input type="number" id="eggProduction" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan jumlah telur" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Telur Rusak/Pecah (butir)</label>
+                            <input type="number" id="brokenEggs" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan jumlah telur rusak" value="0">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Konsumsi Pakan (kg)</label>
+                            <input type="number" step="0.1" id="feedConsumption" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan konsumsi pakan" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Ayam Mati (ekor)</label>
+                            <input type="number" id="deadChickens" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Jumlah ayam mati" value="0">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Catatan Tambahan</label>
+                        <textarea id="prodNotes" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Catatan kondisi ayam, cuaca, dll..."></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-blue-600 text-white py-3 px-6 rounded-lg hover:bg-blue-700 transition duration-200 font-medium">
+                        Simpan Data Produksi
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Penjualan Tab -->
+        <div id="penjualan" class="tab-content hidden">
+            <div class="bg-white rounded-lg card-shadow p-8">
+                <h2 class="text-2xl font-bold mb-6">Input Penjualan Telur</h2>
+                <form id="salesForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Penjualan</label>
+                            <input type="date" id="salesDate" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Nama Pembeli</label>
+                            <input type="text" id="buyerName" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Masukkan nama pembeli" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Telur (butir)</label>
+                            <input type="number" id="eggsSold" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Jumlah telur dijual" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Harga per Butir (Rp)</label>
+                            <input type="number" id="pricePerEgg" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Harga per butir" value="1500" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Total Harga</label>
+                            <input type="text" id="totalPrice" class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-50" readonly>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Status Pembayaran</label>
+                            <select id="paymentStatus" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="lunas">Lunas</option>
+                                <option value="belum_lunas">Belum Lunas</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Catatan Penjualan</label>
+                        <textarea id="salesNotes" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Catatan tambahan penjualan..."></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-green-600 text-white py-3 px-6 rounded-lg hover:bg-green-700 transition duration-200 font-medium">
+                        Simpan Data Penjualan
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Laporan Tab -->
+        <div id="laporan" class="tab-content hidden">
+            <div class="space-y-8">
+                <!-- Filter Laporan -->
+                <div class="bg-white rounded-lg card-shadow p-6">
+                    <h2 class="text-2xl font-bold mb-4">Filter Laporan</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Dari Tanggal</label>
+                            <input type="date" id="reportStartDate" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Sampai Tanggal</label>
+                            <input type="date" id="reportEndDate" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        <div class="flex items-end">
+                            <button onclick="generateReport()" class="w-full bg-purple-600 text-white py-3 px-6 rounded-lg hover:bg-purple-700 transition duration-200 font-medium">
+                                Generate Laporan
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Laporan -->
+                <div id="reportSummary" class="bg-white rounded-lg card-shadow p-6 hidden">
+                    <h3 class="text-xl font-bold mb-4">Ringkasan Laporan</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <p class="text-sm text-blue-600 font-medium">Total Produksi</p>
+                            <p class="text-2xl font-bold text-blue-800" id="reportTotalProduction">0</p>
+                            <p class="text-xs text-blue-500">butir telur</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <p class="text-sm text-green-600 font-medium">Total Penjualan</p>
+                            <p class="text-2xl font-bold text-green-800" id="reportTotalSales">0</p>
+                            <p class="text-xs text-green-500">butir telur</p>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-lg">
+                            <p class="text-sm text-yellow-600 font-medium">Sisa Stok</p>
+                            <p class="text-2xl font-bold text-yellow-800" id="reportRemainingStock">0</p>
+                            <p class="text-xs text-yellow-500">butir telur</p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <p class="text-sm text-purple-600 font-medium">Total Pendapatan</p>
+                            <p class="text-2xl font-bold text-purple-800" id="reportTotalRevenue">Rp 0</p>
+                            <p class="text-xs text-purple-500">rupiah</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Detail -->
+                <div id="reportDetails" class="bg-white rounded-lg card-shadow p-6 hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold">Detail Laporan</h3>
+                        <button onclick="exportReport()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition duration-200">
+                            Export Excel
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full table-auto">
+                            <thead>
+                                <tr class="bg-gray-50">
+                                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Tanggal</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Produksi</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Penjualan</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Pendapatan</th>
+                                    <th class="px-4 py-3 text-left text-sm font-medium text-gray-700">Stok</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportTableBody">
+                                <!-- Data akan diisi oleh JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data storage
+        let productionData = JSON.parse(localStorage.getItem('productionData')) || [];
+        let salesData = JSON.parse(localStorage.getItem('salesData')) || [];
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            updateDashboard();
+            initializeCharts();
+        });
+
+        function initializeApp() {
+            // Set current date
+            const today = new Date().toLocaleDateString('id-ID', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            document.getElementById('currentDate').textContent = today;
+
+            // Set default dates
+            const todayISO = new Date().toISOString().split('T')[0];
+            document.getElementById('prodDate').value = todayISO;
+            document.getElementById('salesDate').value = todayISO;
+            document.getElementById('reportStartDate').value = new Date(Date.now() - 7*24*60*60*1000).toISOString().split('T')[0];
+            document.getElementById('reportEndDate').value = todayISO;
+        }
+
+        function setupEventListeners() {
+            // Tab switching
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tabName = this.dataset.tab;
+                    switchTab(tabName);
+                });
+            });
+
+            // Forms
+            document.getElementById('productionForm').addEventListener('submit', handleProductionSubmit);
+            document.getElementById('salesForm').addEventListener('submit', handleSalesSubmit);
+
+            // Price calculation
+            document.getElementById('eggsSold').addEventListener('input', calculateTotalPrice);
+            document.getElementById('pricePerEgg').addEventListener('input', calculateTotalPrice);
+        }
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.remove('hidden');
+
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600');
+                btn.classList.add('text-gray-500');
+            });
+
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('text-blue-600', 'border-b-2', 'border-blue-600');
+            document.querySelector(`[data-tab="${tabName}"]`).classList.remove('text-gray-500');
+        }
+
+        function handleProductionSubmit(e) {
+            e.preventDefault();
+            
+            const formData = {
+                date: document.getElementById('prodDate').value,
+                chickenCount: parseInt(document.getElementById('chickenCount').value),
+                eggProduction: parseInt(document.getElementById('eggProduction').value),
+                brokenEggs: parseInt(document.getElementById('brokenEggs').value) || 0,
+                feedConsumption: parseFloat(document.getElementById('feedConsumption').value),
+                deadChickens: parseInt(document.getElementById('deadChickens').value) || 0,
+                notes: document.getElementById('prodNotes').value,
+                timestamp: new Date().toISOString()
+            };
+
+            // Check if data for this date already exists
+            const existingIndex = productionData.findIndex(item => item.date === formData.date);
+            if (existingIndex !== -1) {
+                productionData[existingIndex] = formData;
+            } else {
+                productionData.push(formData);
+            }
+
+            localStorage.setItem('productionData', JSON.stringify(productionData));
+            
+            alert('Data produksi berhasil disimpan!');
+            document.getElementById('productionForm').reset();
+            document.getElementById('prodDate').value = new Date().toISOString().split('T')[0];
+            updateDashboard();
+            updateCharts();
+        }
+
+        function handleSalesSubmit(e) {
+            e.preventDefault();
+            
+            const formData = {
+                date: document.getElementById('salesDate').value,
+                buyerName: document.getElementById('buyerName').value,
+                eggsSold: parseInt(document.getElementById('eggsSold').value),
+                pricePerEgg: parseInt(document.getElementById('pricePerEgg').value),
+                totalPrice: parseInt(document.getElementById('eggsSold').value) * parseInt(document.getElementById('pricePerEgg').value),
+                paymentStatus: document.getElementById('paymentStatus').value,
+                notes: document.getElementById('salesNotes').value,
+                timestamp: new Date().toISOString()
+            };
+
+            salesData.push(formData);
+            localStorage.setItem('salesData', JSON.stringify(salesData));
+            
+            alert('Data penjualan berhasil disimpan!');
+            document.getElementById('salesForm').reset();
+            document.getElementById('salesDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('pricePerEgg').value = '1500';
+            updateDashboard();
+            updateCharts();
+        }
+
+        function calculateTotalPrice() {
+            const eggs = parseInt(document.getElementById('eggsSold').value) || 0;
+            const price = parseInt(document.getElementById('pricePerEgg').value) || 0;
+            const total = eggs * price;
+            document.getElementById('totalPrice').value = `Rp ${total.toLocaleString('id-ID')}`;
+        }
+
+        function updateDashboard() {
+            const today = new Date().toISOString().split('T')[0];
+            
+            // Today's production
+            const todayProduction = productionData
+                .filter(item => item.date === today)
+                .reduce((sum, item) => sum + (item.eggProduction - item.brokenEggs), 0);
+            
+            // Today's sales
+            const todaySales = salesData
+                .filter(item => item.date === today)
+                .reduce((sum, item) => sum + item.eggsSold, 0);
+            
+            // Today's revenue
+            const todayRevenue = salesData
+                .filter(item => item.date === today)
+                .reduce((sum, item) => sum + item.totalPrice, 0);
+            
+            // Current stock (total production - total sales)
+            const totalProduction = productionData.reduce((sum, item) => sum + (item.eggProduction - item.brokenEggs), 0);
+            const totalSales = salesData.reduce((sum, item) => sum + item.eggsSold, 0);
+            const currentStock = totalProduction - totalSales;
+
+            document.getElementById('todayProduction').textContent = todayProduction;
+            document.getElementById('todaySales').textContent = todaySales;
+            document.getElementById('todayRevenue').textContent = `Rp ${todayRevenue.toLocaleString('id-ID')}`;
+            document.getElementById('currentStock').textContent = currentStock;
+        }
+
+        function initializeCharts() {
+            // Get last 7 days data
+            const last7Days = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                last7Days.push(date.toISOString().split('T')[0]);
+            }
+
+            const productionChartData = last7Days.map(date => {
+                const dayData = productionData.filter(item => item.date === date);
+                return dayData.reduce((sum, item) => sum + (item.eggProduction - item.brokenEggs), 0);
+            });
+
+            const salesChartData = last7Days.map(date => {
+                const dayData = salesData.filter(item => item.date === date);
+                return dayData.reduce((sum, item) => sum + item.eggsSold, 0);
+            });
+
+            const labels = last7Days.map(date => {
+                return new Date(date).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric' });
+            });
+
+            // Production Chart
+            const prodCtx = document.getElementById('productionChart').getContext('2d');
+            new Chart(prodCtx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Produksi Telur',
+                        data: productionChartData,
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Sales Chart
+            const salesCtx = document.getElementById('salesChart').getContext('2d');
+            new Chart(salesCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Penjualan Telur',
+                        data: salesChartData,
+                        backgroundColor: 'rgba(34, 197, 94, 0.8)',
+                        borderColor: 'rgb(34, 197, 94)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCharts() {
+            // Reinitialize charts with new data
+            initializeCharts();
+        }
+
+        function generateReport() {
+            const startDate = document.getElementById('reportStartDate').value;
+            const endDate = document.getElementById('reportEndDate').value;
+
+            if (!startDate || !endDate) {
+                alert('Mohon pilih tanggal mulai dan akhir');
+                return;
+            }
+
+            // Filter data by date range
+            const filteredProduction = productionData.filter(item => 
+                item.date >= startDate && item.date <= endDate
+            );
+            const filteredSales = salesData.filter(item => 
+                item.date >= startDate && item.date <= endDate
+            );
+
+            // Calculate summary
+            const totalProduction = filteredProduction.reduce((sum, item) => sum + (item.eggProduction - item.brokenEggs), 0);
+            const totalSales = filteredSales.reduce((sum, item) => sum + item.eggsSold, 0);
+            const totalRevenue = filteredSales.reduce((sum, item) => sum + item.totalPrice, 0);
+            const remainingStock = totalProduction - totalSales;
+
+            // Update summary display
+            document.getElementById('reportTotalProduction').textContent = totalProduction;
+            document.getElementById('reportTotalSales').textContent = totalSales;
+            document.getElementById('reportRemainingStock').textContent = remainingStock;
+            document.getElementById('reportTotalRevenue').textContent = `Rp ${totalRevenue.toLocaleString('id-ID')}`;
+
+            // Generate daily report table
+            const dailyReport = {};
+            
+            // Initialize all dates in range
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+                const dateStr = d.toISOString().split('T')[0];
+                dailyReport[dateStr] = {
+                    date: dateStr,
+                    production: 0,
+                    sales: 0,
+                    revenue: 0,
+                    stock: 0
+                };
+            }
+
+            // Fill production data
+            filteredProduction.forEach(item => {
+                if (dailyReport[item.date]) {
+                    dailyReport[item.date].production = item.eggProduction - item.brokenEggs;
+                }
+            });
+
+            // Fill sales data
+            filteredSales.forEach(item => {
+                if (dailyReport[item.date]) {
+                    dailyReport[item.date].sales += item.eggsSold;
+                    dailyReport[item.date].revenue += item.totalPrice;
+                }
+            });
+
+            // Calculate running stock
+            let runningStock = 0;
+            Object.keys(dailyReport).sort().forEach(date => {
+                runningStock += dailyReport[date].production - dailyReport[date].sales;
+                dailyReport[date].stock = runningStock;
+            });
+
+            // Populate table
+            const tableBody = document.getElementById('reportTableBody');
+            tableBody.innerHTML = '';
+            
+            Object.keys(dailyReport).sort().forEach(date => {
+                const row = dailyReport[date];
+                const tr = document.createElement('tr');
+                tr.className = 'border-b hover:bg-gray-50';
+                tr.innerHTML = `
+                    <td class="px-4 py-3">${new Date(row.date).toLocaleDateString('id-ID')}</td>
+                    <td class="px-4 py-3">${row.production}</td>
+                    <td class="px-4 py-3">${row.sales}</td>
+                    <td class="px-4 py-3">Rp ${row.revenue.toLocaleString('id-ID')}</td>
+                    <td class="px-4 py-3">${row.stock}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+
+            // Show report sections
+            document.getElementById('reportSummary').classList.remove('hidden');
+            document.getElementById('reportDetails').classList.remove('hidden');
+        }
+
+        function exportReport() {
+            // Create CSV content
+            let csvContent = "Tanggal,Produksi,Penjualan,Pendapatan,Stok\n";
+            
+            const rows = document.querySelectorAll('#reportTableBody tr');
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                const rowData = Array.from(cells).map(cell => cell.textContent.trim()).join(',');
+                csvContent += rowData + "\n";
+            });
+
+            // Create and download file
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `laporan_peternakan_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97ad5dd8e3115f54',t:'MTc1NzE1NTQxOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
